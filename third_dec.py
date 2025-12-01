@@ -1,15 +1,87 @@
 from pololu_3pi_2040_robot import robot
+import time
+import _thread
+
+calibration_speed = 1000
+calibration_count = 100
 
 bump_sensors = robot.BumpSensors()
 display = robot.Display()
+motors = robot.Motors()
 
 bump_sensors.calibrate()
-
+line_sensors = robot.LineSensors()
 
 while True:
     bump_sensors.read()
     if bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed():
         break
 
-display.text("Out!", 0, 0)
-display.show()
+time.sleep_ms(500)
+
+motors.set_speeds(calibration_speed, -calibration_speed)
+for i in range(calibration_count / 4):
+    line_sensors.calibrate()
+
+motors.off()
+time.sleep_ms(200)
+
+motors.set_speeds(-calibration_speed, calibration_speed)
+for i in range(calibration_count / 2):
+    line_sensors.calibrate()
+
+motors.off()
+time.sleep_ms(200)
+
+motors.set_speeds(calibration_speed, -calibration_speed)
+for i in range(calibration_count / 4):
+    line_sensors.calibrate()
+
+motors.off()
+time.sleep_ms(200)
+
+run_motors = True
+
+def follow_line2(follow_black: bool = True):
+    last_p = 0
+    global p, ir, t1, t2, line, max_speed, run_motors
+    while True:
+        # save a COPY of the line sensor data in a global variable
+        # to allow the other thread to read it safely.
+        # line = line_sensors.read_calibrated()[:]
+        if follow_black:
+            line = line_sensors.read_calibrated()[:]
+        else:
+            raw = line_sensors.read_calibrated()[:]
+            line = [1000 - v for v in raw]
+
+        line_sensors.start_read()
+        t1 = t2
+        t2 = time.ticks_us()
+
+        # postive p means robot is to left of line
+        if line[1] < 700 and line[2] < 700 and line[3] < 700:
+            if p < 0:
+                l = 0
+            else:
+                l = 4000
+        else:
+            # estimate line position
+            l = (1000*line[1] + 2000*line[2] + 3000*line[3] + 4000*line[4]) // \
+                sum(line)
+
+        p = l - 2000
+        d = p - last_p
+        last_p = p
+        pid = p*90 + d*2000
+
+        min_speed = 0
+        left = max(min_speed, min(max_speed, max_speed + pid))
+        right = max(min_speed, min(max_speed, max_speed - pid))
+
+        if run_motors:
+            motors.set_speeds(left, right)
+        else:
+            motors.off()
+
+_thread.start_new_thread(follow_line2, (True,))
