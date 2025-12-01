@@ -1,9 +1,11 @@
-from pololu_3pi_2040_robot import robot
-import time
 import _thread
+import time
+
+from pololu_3pi_2040_robot import robot
 
 calibration_speed = 1000
 calibration_count = 100
+max_speed = 6000
 
 bump_sensors = robot.BumpSensors()
 display = robot.Display()
@@ -61,55 +63,61 @@ time.sleep_ms(200)
 
 run_motors = True
 
+
 def follow_line2(follow_black: bool = True):
-    display.fill(0)
-    display.text("follow_line2", 0, 0)
-    display.show()
-
-    last_p = 0
-    global p, ir, t1, t2, line, max_speed, run_motors
-    while True:
-        # save a COPY of the line sensor data in a global variable
-        # to allow the other thread to read it safely.
-        # line = line_sensors.read_calibrated()[:]
-        if follow_black:
-            line = line_sensors.read_calibrated()[:]
-        else:
-            raw = line_sensors.read_calibrated()[:]
-            line = [1000 - v for v in raw]
-
-        line_sensors.start_read()
-        t1 = t2
-        t2 = time.ticks_us()
-
-        # postive p means robot is to left of line
-        if line[1] < 700 and line[2] < 700 and line[3] < 700:
-            if p < 0:
-                l = 0
+    try:
+        last_p = 0
+        global p, ir, t1, t2, line, max_speed, run_motors
+        while True:
+            # save a COPY of the line sensor data in a global variable
+            # to allow the other thread to read it safely.
+            # line = line_sensors.read_calibrated()[:]
+            if follow_black:
+                line = line_sensors.read_calibrated()[:]
             else:
-                l = 4000
-        else:
-            # estimate line position
-            l = (1000*line[1] + 2000*line[2] + 3000*line[3] + 4000*line[4]) // \
-                sum(line)
+                raw = line_sensors.read_calibrated()[:]
+                line = [1000 - v for v in raw]
 
-        p = l - 2000
-        d = p - last_p
-        last_p = p
-        pid = p*90 + d*2000
+            line_sensors.start_read()
+            t1 = t2
+            t2 = time.ticks_us()
 
-        min_speed = 0
-        left = max(min_speed, min(max_speed, max_speed + pid))
-        right = max(min_speed, min(max_speed, max_speed - pid))
+            # postive p means robot is to left of line
+            if line[1] < 700 and line[2] < 700 and line[3] < 700:
+                if p < 0:
+                    l = 0
+                else:
+                    l = 4000
+            else:
+                # estimate line position
+                l = (1000 * line[1] + 2000 * line[2] + 3000 * line[3] + 4000 * line[4]) // \
+                    sum(line)
 
+            p = l - 2000
+            d = p - last_p
+            last_p = p
+            pid = p * 90 + d * 2000
+
+            min_speed = 0
+            left = max(min_speed, min(max_speed, max_speed + pid))
+            right = max(min_speed, min(max_speed, max_speed - pid))
+
+            display.fill(0)
+            if run_motors:
+                display.text("set_speeds", 0, 0)
+                display.text(f"left: {left}", 0, 10)
+                display.text(f"right: {right}", 0, 20)
+                motors.set_speeds(left, right)
+            else:
+                display.text("motors off", 0, 0)
+                motors.off()
+    except Exception as e:
+        # Show just the first line of the error on display
         display.fill(0)
-        if run_motors:
-            display.text("set_speeds", 0, 0)
-            display.text(f"left: {left}", 0, 10)
-            display.text(f"right: {right}", 0, 20)
-            motors.set_speeds(left, right)
-        else:
-            display.text("motors off", 0, 0)
-            motors.off()
+        display.text(type(e).__name__, 0, 0)
+        display.text(str(e)[:16], 0, 10)  # clip to width
+        display.show()
+        motors.off()
+
 
 _thread.start_new_thread(follow_line2, (True,))
