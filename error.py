@@ -2,4 +2,4 @@
 # default main.py, the exception text will print to the screen, and
 # the buzzer will sound a low tone.
 
-raise Exception("Izum! An error has occurred.")
+raise Exception("A sample error has occurred.")

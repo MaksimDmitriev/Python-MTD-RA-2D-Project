@@ -111,7 +111,7 @@ def follow_line():
         # save a COPY of the line sensor data in a global variable
         # to allow the other thread to read it safely.
         line = line_sensors.read_calibrated()[:]
-        print(line)
+        display.text(str(line), 0, 0)
         line_sensors.start_read()
         t1 = t2
         t2 = time.ticks_us()
