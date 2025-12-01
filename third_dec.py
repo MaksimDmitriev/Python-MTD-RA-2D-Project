@@ -19,12 +19,19 @@ while True:
 
 time.sleep_ms(500)
 
+display.text("1", 0, 0)
+display.show()
+
 motors.set_speeds(calibration_speed, -calibration_speed)
 for i in range(calibration_count / 4):
     line_sensors.calibrate()
 
 motors.off()
 time.sleep_ms(200)
+
+display.fill(0)
+display.text("2", 0, 0)
+display.show()
 
 motors.set_speeds(-calibration_speed, calibration_speed)
 for i in range(calibration_count / 2):
@@ -33,9 +40,21 @@ for i in range(calibration_count / 2):
 motors.off()
 time.sleep_ms(200)
 
+t1 = 0
+t2 = time.ticks_us()
+p = 0
+line = []
+starting = False
+run_motors = False
+last_update_ms = 0
+
 motors.set_speeds(calibration_speed, -calibration_speed)
 for i in range(calibration_count / 4):
     line_sensors.calibrate()
+
+display.fill(0)
+display.text("3", 0, 0)
+display.show()
 
 motors.off()
 time.sleep_ms(200)
@@ -43,6 +62,10 @@ time.sleep_ms(200)
 run_motors = True
 
 def follow_line2(follow_black: bool = True):
+    display.fill(0)
+    display.text("follow_line2", 0, 0)
+    display.show()
+
     last_p = 0
     global p, ir, t1, t2, line, max_speed, run_motors
     while True:
@@ -79,9 +102,14 @@ def follow_line2(follow_black: bool = True):
         left = max(min_speed, min(max_speed, max_speed + pid))
         right = max(min_speed, min(max_speed, max_speed - pid))
 
+        display.fill(0)
         if run_motors:
+            display.text("set_speeds", 0, 0)
+            display.text(f"left: {left}", 0, 10)
+            display.text(f"right: {right}", 0, 20)
             motors.set_speeds(left, right)
         else:
+            display.text("motors off", 0, 0)
             motors.off()
 
 _thread.start_new_thread(follow_line2, (True,))
