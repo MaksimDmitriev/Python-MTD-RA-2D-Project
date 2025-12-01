@@ -104,16 +104,18 @@ def update_display():
 
     display.show()
 
-def follow_line():
+def follow_line(follow_black: bool = True):
     last_p = 0
     global p, ir, t1, t2, line, max_speed, run_motors
     while True:
         # save a COPY of the line sensor data in a global variable
         # to allow the other thread to read it safely.
         # line = line_sensors.read_calibrated()[:]
-
-        raw = line_sensors.read_calibrated()[:]
-        line = [1000 - v for v in raw]
+        if follow_black:
+            line = line_sensors.read_calibrated()[:]
+        else:
+            raw = line_sensors.read_calibrated()[:]
+            line = [1000 - v for v in raw]
 
         line_sensors.start_read()
         t1 = t2
@@ -138,13 +140,13 @@ def follow_line():
         min_speed = 0
         left = max(min_speed, min(max_speed, max_speed + pid))
         right = max(min_speed, min(max_speed, max_speed - pid))
-        
+
         if run_motors:
             motors.set_speeds(left, right)
         else:
             motors.off()
 
-_thread.start_new_thread(follow_line, ())
+_thread.start_new_thread(follow_line, (False,))
 
 while True:
     t = time.ticks_ms()
