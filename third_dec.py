@@ -8,12 +8,8 @@ bump_sensors.calibrate()
 
 while True:
     bump_sensors.read()
+    if bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed():
+        break
 
-    if bump_sensors.left_is_pressed():
-        display.text("Left", 0, 0)
-        display.show()
-
-    if bump_sensors.right_is_pressed():
-        display.text("Right", 88, 0)
-        display.show()
-
+display.text("Out!", 0, 0)
+display.show()
