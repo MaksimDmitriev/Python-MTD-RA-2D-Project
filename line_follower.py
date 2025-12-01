@@ -90,7 +90,7 @@ def update_display():
     
     ms = (t2 - t1)/1000
     display.text(f"Main loop: {ms:.1f}ms", 0, 20)
-    # display.text('p = '+str(p), 0, 30)
+    display.text('p = '+str(p), 0, 30)
 
     # 64-40 = 24
     scale = 24/1000
@@ -115,7 +115,21 @@ def follow_line():
         t1 = t2
         t2 = time.ticks_us()
 
-        pid = line_following_logic(last_p, line)
+        # postive p means robot is to left of line
+        if line[1] < 700 and line[2] < 700 and line[3] < 700:
+            if p < 0:
+                l = 0
+            else:
+                l = 4000
+        else:
+            # estimate line position
+            l = (1000*line[1] + 2000*line[2] + 3000*line[3] + 4000*line[4]) // \
+                sum(line)
+
+        p = l - 2000
+        d = p - last_p
+        last_p = p
+        pid = p*90 + d*2000
 
         min_speed = 0
         left = max(min_speed, min(max_speed, max_speed + pid))
@@ -125,55 +139,6 @@ def follow_line():
             motors.set_speeds(left, right)
         else:
             motors.off()
-
-def line_following_logic(last_p, line):
-    global p
-    if True:
-        # ----- LANE KEEPING ERROR -----
-        # We assume two dark borders and brighter lane center.
-        # Use outer sensors to see how "dark" left vs right side is.
-
-        # Depending on calibration, dark might be low or high.
-        # Just keep the sign consistent by trial/tuning.
-        left_intensity = (line[0] + line[1]) // 2
-        right_intensity = (line[3] + line[4]) // 2
-
-        # Error: positive p means robot is too close to left border
-        # (i.e., right side sees more "line" than left).
-        p = right_intensity - left_intensity
-
-        # Optional: small dead zone so tiny noise doesn’t cause jitter
-        if -20 < p < 20:
-            p = 0
-
-        d = p - last_p
-        last_p = p
-
-        # PID gains will need re-tuning for this new definition of p
-        Kp = 0.5  # start small
-        Kd = 5  # start small
-        pid = Kp * p + Kd * d
-        result = ''.join(map(str, line))
-        for i in range(len(result)):
-            display.text('line = ' + str(result[i]), 0, i * 10)
-        return pid
-    else:
-        # postive p means robot is to left of line
-        if line[1] < 700 and line[2] < 700 and line[3] < 700:
-            if p < 0:
-                l = 0
-            else:
-                l = 4000
-        else:
-            # estimate line position
-            l = (1000 * line[1] + 2000 * line[2] + 3000 * line[3] + 4000 * line[4]) // \
-                sum(line)
-        p = l - 2000
-        d = p - last_p
-        last_p = p
-        pid = p * 90 + d * 2000
-        return pid
-
 
 _thread.start_new_thread(follow_line, ())
 
