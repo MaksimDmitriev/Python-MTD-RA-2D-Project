@@ -8,6 +8,9 @@ calibration_count = 100
 max_speed = 6000
 follow_black = True
 
+base_speed = 2000       # normal forward speed
+turn_limit = 1500       # max adjustment from PID
+
 bump_sensors = robot.BumpSensors()
 display = robot.Display()
 motors = robot.Motors()
@@ -104,11 +107,20 @@ def follow_line2():
             p = l - 2000
             d = p - last_p
             last_p = p
-            pid = p * 90 + d * 2000
+            pid = p * 40 + d * 800
 
-            min_speed = 0
-            left = max(min_speed, min(max_speed, max_speed + pid))
-            right = max(min_speed, min(max_speed, max_speed - pid))
+            # Clamp the turn amount so it doesn't swing too much
+            if pid > turn_limit:
+                pid = turn_limit
+            elif pid < -turn_limit:
+                pid = -turn_limit
+
+            left = base_speed + pid
+            right = base_speed - pid
+
+            # Final clamp to valid motor range
+            left = max(0, min(max_speed, left))
+            right = max(0, min(max_speed, right))
 
             if run_motors:
                 motors.set_speeds(left, right)
