@@ -5,7 +5,7 @@ from pololu_3pi_2040_robot import robot
 
 calibration_speed = 1000
 calibration_count = 100
-max_speed = 3000
+max_speed = 4000
 follow_black = True
 
 bump_sensors = robot.BumpSensors()
@@ -15,10 +15,10 @@ motors = robot.Motors()
 bump_sensors.calibrate()
 line_sensors = robot.LineSensors()
 
-BLACK_T      = 900   # above this = black
-RED_MIN      = 150   # tune!
-RED_MAX      = 900   # between RED_MIN and BLACK_T
-FLOOR_MAX    = 150   # below this = bright floor
+BLACK_T      = 700   # above this = black
+RED_MIN      = 250   # tune!
+RED_MAX      = 700   # between RED_MIN and BLACK_T
+FLOOR_MAX    = 250   # below this = bright floor
 
 while True:
     bump_sensors.read()
@@ -79,11 +79,10 @@ def follow_line2():
             # auto switch to following a lane after a bump
             bump_sensors.read()
             if bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed():
-                # display.fill(0)
-                # display.text("Bump 2", 0, 0)
-                # display.show()
                 motors.set_speeds(-1000, -1000)
-                time.sleep_ms(500)
+                time.sleep_ms(300)
+                motors.set_speeds(1000, -1000)
+                time.sleep_ms(100)
                 follow_black = False
             # save a COPY of the line sensor data in a global variable
             # to allow the other thread to read it safely.
@@ -96,7 +95,7 @@ def follow_line2():
             left_is_redish = RED_MIN < L1 < RED_MAX
             right_is_redish = RED_MIN < R1 < RED_MAX
             outer_are_floor = (L2 < FLOOR_MAX) and (R2 < FLOOR_MAX)
-            if center_is_black and left_is_redish and right_is_redish and outer_are_floor:
+            if not follow_black and center_is_black and left_is_redish and right_is_redish and outer_are_floor:
                 display.fill(0)
                 display.text("red!", 0, 0)
                 display.show()
