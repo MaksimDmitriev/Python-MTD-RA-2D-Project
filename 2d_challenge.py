@@ -18,6 +18,17 @@ line_sensors = robot.LineSensors()
 while True:
     bump_sensors.read()
     if bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed():
+        display.fill(0)
+        display.text("Bump!", 0, 0)
+        display.show()
+        break
+
+while True:
+    bump_sensors.read()
+    if not (bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed()):
+        display.fill(0)
+        display.text("Released!", 0, 0)
+        display.show()
         break
 
 time.sleep_ms(500)
@@ -59,10 +70,11 @@ def follow_line2():
         last_p = 0
         global p, ir, t1, t2, line, max_speed, run_motors
         while True:
-            display.fill(0)
-            current_ms = str(time.time_ns())
-            display.text(current_ms, 0, 0)
-            display.show()
+            bump_sensors.read()
+            if bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed():
+                display.fill(0)
+                display.text("Bump 2!", 0, 0)
+                display.show()
             # save a COPY of the line sensor data in a global variable
             # to allow the other thread to read it safely.
             # line = line_sensors.read_calibrated()[:]
