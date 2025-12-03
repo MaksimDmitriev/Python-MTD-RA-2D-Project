@@ -6,6 +6,7 @@ from pololu_3pi_2040_robot import robot
 calibration_speed = 1000
 calibration_count = 100
 max_speed = 6000
+follow_black = True
 
 bump_sensors = robot.BumpSensors()
 display = robot.Display()
@@ -53,7 +54,7 @@ time.sleep_ms(200)
 run_motors = True
 
 
-def follow_line2(follow_black: bool = True):
+def follow_line2():
     try:
         last_p = 0
         global p, ir, t1, t2, line, max_speed, run_motors
@@ -108,4 +109,4 @@ def follow_line2(follow_black: bool = True):
         motors.off()
 
 
-_thread.start_new_thread(follow_line2, (True,))
+_thread.start_new_thread(follow_line2, ())
