@@ -5,7 +5,7 @@ from pololu_3pi_2040_robot import robot
 
 calibration_speed = 1000
 calibration_count = 100
-max_speed = 6000
+max_speed = 4500
 follow_black = True
 
 bump_sensors = robot.BumpSensors()
