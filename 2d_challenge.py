@@ -69,12 +69,14 @@ def follow_line2():
     try:
         last_p = 0
         global p, ir, t1, t2, line, max_speed, run_motors
+        global follow_black
         while True:
             bump_sensors.read()
             if bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed():
                 display.fill(0)
                 display.text("Bump 2!", 0, 0)
                 display.show()
+                follow_black = False
             # save a COPY of the line sensor data in a global variable
             # to allow the other thread to read it safely.
             # line = line_sensors.read_calibrated()[:]
