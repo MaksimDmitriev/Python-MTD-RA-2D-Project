@@ -79,7 +79,7 @@ def follow_line2():
                 display.text(f"{time.time_ns()}", 0, 10)
                 display.show()
                 motors.set_speeds(-2000, -2000)
-                time.sleep_ms(200)
+                time.sleep_ms(400)
                 follow_black = False
             # save a COPY of the line sensor data in a global variable
             # to allow the other thread to read it safely.
