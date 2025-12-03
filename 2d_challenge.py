@@ -5,7 +5,7 @@ from pololu_3pi_2040_robot import robot
 
 calibration_speed = 1000
 calibration_count = 100
-max_speed = 4500
+max_speed = 3000
 follow_black = True
 
 bump_sensors = robot.BumpSensors()
@@ -15,8 +15,10 @@ motors = robot.Motors()
 bump_sensors.calibrate()
 line_sensors = robot.LineSensors()
 
-BLACK_THRESHOLD = 200      # below = black
-NOT_BLACK_THRESHOLD = 400  # above = red or floor
+BLACK_T      = 900   # above this = black
+RED_MIN      = 150   # tune!
+RED_MAX      = 900   # between RED_MIN and BLACK_T
+FLOOR_MAX    = 150   # below this = bright floor
 
 while True:
     bump_sensors.read()
@@ -77,29 +79,27 @@ def follow_line2():
             # auto switch to following a lane after a bump
             bump_sensors.read()
             if bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed():
-                display.fill(0)
-                display.text("Bump 2", 0, 0)
-                display.show()
-                motors.set_speeds(-2000, -2000)
-                time.sleep_ms(200)
+                # display.fill(0)
+                # display.text("Bump 2", 0, 0)
+                # display.show()
+                motors.set_speeds(-1000, -1000)
+                time.sleep_ms(500)
                 follow_black = False
             # save a COPY of the line sensor data in a global variable
             # to allow the other thread to read it safely.
             # line = line_sensors.read_calibrated()[:]
 
-            values = line_sensors.read()
-            L2, L1, C, R1, R2 = values
-            center_is_black = (C < BLACK_THRESHOLD)
-            display.fill(0)
-            display.text(f"L1={L1}", 0, 0)
-            display.text(f"L2={L2}", 0, 10)
-            display.text(f"C={C}", 0, 20)
-            display.text(f"R1={R1}", 0, 30)
-            display.text(f"R2={R2}", 0, 40)
-            display.show()
+            vals = line_sensors.read_calibrated()
+            L2, L1, C, R1, R2 = vals
 
-            left_is_not_black = (L1 > NOT_BLACK_THRESHOLD)
-            right_is_not_black = (R1 > NOT_BLACK_THRESHOLD)
+            center_is_black = C > BLACK_T
+            left_is_redish = RED_MIN < L1 < RED_MAX
+            right_is_redish = RED_MIN < R1 < RED_MAX
+            outer_are_floor = (L2 < FLOOR_MAX) and (R2 < FLOOR_MAX)
+            if center_is_black and left_is_redish and right_is_redish and outer_are_floor:
+                display.fill(0)
+                display.text("red!", 0, 0)
+                display.show()
 
             if follow_black:
                 line = line_sensors.read_calibrated()[:]
