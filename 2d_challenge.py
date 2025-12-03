@@ -6,7 +6,7 @@ from pololu_3pi_2040_robot import robot
 calibration_speed = 1000
 calibration_count = 100
 max_speed = 6000
-moving = False
+follow_black = True
 
 bump_sensors = robot.BumpSensors()
 display = robot.Display()
@@ -40,7 +40,6 @@ t1 = 0
 t2 = time.ticks_us()
 p = 0
 line = []
-moving = True
 run_motors = False
 last_update_ms = 0
 
@@ -54,11 +53,11 @@ time.sleep_ms(200)
 run_motors = True
 
 
-def follow_line2(follow_black: bool = True):
+def follow_line2():
     try:
         last_p = 0
         global p, ir, t1, t2, line, max_speed, run_motors
-        while moving:
+        while True:
             # save a COPY of the line sensor data in a global variable
             # to allow the other thread to read it safely.
             # line = line_sensors.read_calibrated()[:]
@@ -105,7 +104,7 @@ def follow_line2(follow_black: bool = True):
         motors.off()
 
 
-_thread.start_new_thread(follow_line2, (True,))
+_thread.start_new_thread(follow_line2, ())
 
 # detect bump to auto switch to lane following
 while True:
@@ -113,9 +112,7 @@ while True:
     if bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed():
         display.fill(0)
         display.text("Second bump", 0, 0)
-        moving = False
+        # Do NOT stop the thread, just change mode:
+        follow_black = False
         time.sleep_ms(800)
         break
-
-moving = True
-_thread.start_new_thread(follow_line2, (False,))
