@@ -20,17 +20,6 @@ RED_MIN = 250  # tune!
 RED_MAX = 700  # between RED_MIN and BLACK_T
 FLOOR_MAX = 250  # below this = bright floor
 
-# print the initial values of read_calibrated
-vals = line_sensors.read_calibrated()
-L2, L1, C, R1, R2 = vals
-display.fill(0)
-display.text(f"L1={L1}", 0, 0)
-display.text(f"L2={L2}", 0, 10)
-display.text(f"C={C}", 0, 20)
-display.text(f"R1={R1}", 0, 30)
-display.text(f"R2={R2}", 0, 40)
-display.show()
-
 while True:
     bump_sensors.read()
     if bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed():
