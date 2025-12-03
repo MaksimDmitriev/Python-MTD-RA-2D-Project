@@ -6,6 +6,7 @@ from pololu_3pi_2040_robot import robot
 calibration_speed = 1000
 calibration_count = 100
 max_speed = 6000
+moving = False
 
 bump_sensors = robot.BumpSensors()
 display = robot.Display()
@@ -21,19 +22,12 @@ while True:
 
 time.sleep_ms(500)
 
-display.text("1", 0, 0)
-display.show()
-
 motors.set_speeds(calibration_speed, -calibration_speed)
 for i in range(calibration_count / 4):
     line_sensors.calibrate()
 
 motors.off()
 time.sleep_ms(200)
-
-display.fill(0)
-display.text("2", 0, 0)
-display.show()
 
 motors.set_speeds(-calibration_speed, calibration_speed)
 for i in range(calibration_count / 2):
@@ -46,17 +40,13 @@ t1 = 0
 t2 = time.ticks_us()
 p = 0
 line = []
-starting = False
+moving = True
 run_motors = False
 last_update_ms = 0
 
 motors.set_speeds(calibration_speed, -calibration_speed)
 for i in range(calibration_count / 4):
     line_sensors.calibrate()
-
-display.fill(0)
-display.text("3", 0, 0)
-display.show()
 
 motors.off()
 time.sleep_ms(200)
@@ -68,7 +58,7 @@ def follow_line2(follow_black: bool = True):
     try:
         last_p = 0
         global p, ir, t1, t2, line, max_speed, run_motors
-        while True:
+        while moving:
             # save a COPY of the line sensor data in a global variable
             # to allow the other thread to read it safely.
             # line = line_sensors.read_calibrated()[:]
@@ -102,14 +92,9 @@ def follow_line2(follow_black: bool = True):
             left = max(min_speed, min(max_speed, max_speed + pid))
             right = max(min_speed, min(max_speed, max_speed - pid))
 
-            display.fill(0)
             if run_motors:
-                display.text("set_speeds", 0, 0)
-                display.text(f"left: {left}", 0, 10)
-                display.text(f"right: {right}", 0, 20)
                 motors.set_speeds(left, right)
             else:
-                display.text("motors off", 0, 0)
                 motors.off()
     except Exception as e:
         # Show just the first line of the error on display
@@ -121,3 +106,16 @@ def follow_line2(follow_black: bool = True):
 
 
 _thread.start_new_thread(follow_line2, (True,))
+
+# detect bump to auto switch to lane following
+while True:
+    bump_sensors.read()
+    if bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed():
+        display.fill(0)
+        display.text("Second bump", 0, 0)
+        moving = False
+        time.sleep_ms(800)
+        break
+
+moving = True
+_thread.start_new_thread(follow_line2, (False,))
