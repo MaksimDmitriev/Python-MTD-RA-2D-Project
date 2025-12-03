@@ -15,6 +15,9 @@ motors = robot.Motors()
 bump_sensors.calibrate()
 line_sensors = robot.LineSensors()
 
+BLACK_THRESHOLD = 200      # below = black
+NOT_BLACK_THRESHOLD = 400  # above = red or floor
+
 while True:
     bump_sensors.read()
     if bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed():
@@ -76,14 +79,28 @@ def follow_line2():
             if bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed():
                 display.fill(0)
                 display.text("Bump 2", 0, 0)
-                display.text(f"{time.time_ns()}", 0, 10)
                 display.show()
                 motors.set_speeds(-2000, -2000)
-                time.sleep_ms(400)
+                time.sleep_ms(200)
                 follow_black = False
             # save a COPY of the line sensor data in a global variable
             # to allow the other thread to read it safely.
             # line = line_sensors.read_calibrated()[:]
+
+            values = line_sensors.read()
+            L2, L1, C, R1, R2 = values
+            center_is_black = (C < BLACK_THRESHOLD)
+            display.fill(0)
+            display.text(f"L1={L1}", 0, 0)
+            display.text(f"L2={L2}", 0, 10)
+            display.text(f"C={C}", 0, 20)
+            display.text(f"R1={R1}", 0, 30)
+            display.text(f"R2={R2}", 0, 40)
+            display.show()
+
+            left_is_not_black = (L1 > NOT_BLACK_THRESHOLD)
+            right_is_not_black = (R1 > NOT_BLACK_THRESHOLD)
+
             if follow_black:
                 line = line_sensors.read_calibrated()[:]
             else:
