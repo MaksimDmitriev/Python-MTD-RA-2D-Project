@@ -76,6 +76,8 @@ def follow_line2():
                 display.fill(0)
                 display.text("Bump 2!", 0, 0)
                 display.show()
+                motors.set_speeds(-2000, -2000)
+                time.sleep_ms(500)
                 follow_black = False
             # save a COPY of the line sensor data in a global variable
             # to allow the other thread to read it safely.
