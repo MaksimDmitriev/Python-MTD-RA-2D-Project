@@ -79,10 +79,10 @@ def follow_line2():
             # auto switch to following a lane after a bump
             bump_sensors.read()
             if bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed():
-                motors.set_speeds(-1000, -1000)
-                time.sleep_ms(300)
+                # motors.set_speeds(-1000, -1000)
+                # time.sleep_ms(450)
                 motors.set_speeds(1000, -1000)
-                time.sleep_ms(300)
+                time.sleep_ms(150)
                 follow_black = False
             # save a COPY of the line sensor data in a global variable
             # to allow the other thread to read it safely.
