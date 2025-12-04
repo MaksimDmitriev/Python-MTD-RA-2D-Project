@@ -7,7 +7,6 @@ calibration_speed = 1000
 calibration_count = 100
 max_speed = 4000
 follow_black = True
-OBSTACLE_THRESHOLD = 500
 
 bump_sensors = robot.BumpSensors()
 display = robot.Display()
@@ -15,6 +14,11 @@ motors = robot.Motors()
 
 bump_sensors.calibrate()
 line_sensors = robot.LineSensors()
+
+BLACK_T = 700  # above this = black
+RED_MIN = 250  # tune!
+RED_MAX = 700  # between RED_MIN and BLACK_T
+FLOOR_MAX = 250  # below this = bright floor
 
 while True:
     bump_sensors.read()
@@ -84,16 +88,23 @@ def follow_line2():
             # to allow the other thread to read it safely.
             # line = line_sensors.read_calibrated()[:]
 
+            vals = line_sensors.read_calibrated()
+            L2, L1, C, R1, R2 = vals
+
+            center_is_black = C > BLACK_T
+            left_is_redish = RED_MIN < L1 < RED_MAX
+            right_is_redish = RED_MIN < R1 < RED_MAX
+            outer_are_floor = (L2 < FLOOR_MAX) and (R2 < FLOOR_MAX)
+            if not follow_black and center_is_black and left_is_redish and right_is_redish and outer_are_floor:
+                display.fill(0)
+                display.text("red!", 0, 0)
+                display.show()
+
             if follow_black:
                 line = line_sensors.read_calibrated()[:]
             else:
                 raw = line_sensors.read_calibrated()[:]
                 line = [1000 - v for v in raw]
-                center_raw = raw[2]
-                is_obstacle = center_raw >= OBSTACLE_THRESHOLD
-                display.fill(0)
-                display.text(f"{center_raw}", 0, 0)
-                display.show()
 
             line_sensors.start_read()
             t1 = t2
