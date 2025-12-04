@@ -101,15 +101,6 @@ def follow_line2():
             # to allow the other thread to read it safely.
             # line = line_sensors.read_calibrated()[:]
 
-            L2, L1, C, R1, R2 = line
-            obstacle_in_center = C < 70
-            if obstacle_in_center:
-                display.fill(0)
-                display.text("red!", 0, 0)
-                display.show()
-                handle_center_obstacle()
-                continue
-
             if follow_black:
                 line = line_sensors.read_calibrated()[:]
             else:
@@ -117,13 +108,13 @@ def follow_line2():
                 line = [1000 - v for v in raw]
 
 
-            # L2, L1, C, R1, R2 = line
-            #
-            # obstacle_in_center = C < 70
-            # if not follow_black and obstacle_in_center:
-            #     display.fill(0)
-            #     display.text("red!", 0, 0)
-            #     display.show()
+            L2, L1, C, R1, R2 = line
+
+            obstacle_in_center = C < 70
+            if not follow_black and obstacle_in_center:
+                display.fill(0)
+                display.text("red!", 0, 0)
+                display.show()
 
             line_sensors.start_read()
             t1 = t2
@@ -163,19 +154,3 @@ def follow_line2():
 
 
 _thread.start_new_thread(follow_line2, ())
-
-
-def handle_center_obstacle():
-    global run_motors
-
-    run_motors = False      # pause PID so it doesn’t fight us
-
-    # Example: short reverse
-    motors.set_speeds(-1000, -1000)
-    time.sleep_ms(200)
-
-    # Example: turn clockwise a bit
-    motors.set_speeds(-1000, 1000)
-    time.sleep_ms(200)
-
-    motors.off()
