@@ -78,9 +78,6 @@ def follow_line2():
             # auto switch to following a lane after a bump
             bump_sensors.read()
             if bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed():
-                # TODO: to detect the second bump (obstacle from the other side),
-                # try this:
-                # follow_black
                 if follow_black:
                     motors.set_speeds(1000, -1000)
                     time.sleep_ms(150)
