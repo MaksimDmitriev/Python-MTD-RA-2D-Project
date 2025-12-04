@@ -79,6 +79,9 @@ def follow_line2():
             bump_sensors.read()
             if bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed():
                 if follow_black:
+                    display.fill(0)
+                    display.text("Obstacle!", 0, 0)
+                    display.show()
                     motors.set_speeds(1000, -1000)
                     time.sleep_ms(150)
                     follow_black = False
