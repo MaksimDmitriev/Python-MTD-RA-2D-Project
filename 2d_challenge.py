@@ -107,13 +107,18 @@ def follow_line2():
                 raw = line_sensors.read_calibrated()[:]
                 line = [1000 - v for v in raw]
 
+
+            L2, L1, C, R1, R2 = line
+
+            obstacle_in_center = C < 70
+            if not follow_black and obstacle_in_center:
+                display.fill(0)
+                display.text("red!", 0, 0)
+                display.show()
+
             line_sensors.start_read()
             t1 = t2
             t2 = time.ticks_us()
-
-            WALL_TH = 700
-            raw2 = line_sensors.read_calibrated()[:]
-            left_wall = raw2[0] >= WALL_TH or raw2[1] >= WALL_TH
 
             # postive p means robot is to left of line
             if line[1] < 700 and line[2] < 700 and line[3] < 700:
@@ -126,11 +131,7 @@ def follow_line2():
                 l = (1000 * line[1] + 2000 * line[2] + 3000 * line[3] + 4000 * line[4]) // \
                     sum(line)
 
-            desired_position = 2000 if follow_black else 1800  # a bit left of center
-            p = l - desired_position
-            if not follow_black and left_wall and p > 0:
-                p = 0
-
+            p = l - 2000
             d = p - last_p
             last_p = p
             pid = p * 90 + d * 2000
