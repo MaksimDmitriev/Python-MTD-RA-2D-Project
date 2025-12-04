@@ -78,11 +78,25 @@ def follow_line2():
             # auto switch to following a lane after a bump
             bump_sensors.read()
             if bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed():
-                # motors.set_speeds(-1000, -1000)
-                # time.sleep_ms(450)
-                motors.set_speeds(1000, -1000)
-                time.sleep_ms(150)
-                follow_black = False
+                # TODO: to detect the second bump (obstacle from the other side),
+                # try this:
+                # follow_black
+                if follow_black:
+                    motors.set_speeds(1000, -1000)
+                    time.sleep_ms(150)
+                    follow_black = False
+                    while True:
+                        bump_sensors.read()
+                        if not (bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed()):
+                            break
+                else:
+                    motors.set_speeds(-1000, 1000)
+                    time.sleep_ms(150)
+                    while True:
+                        bump_sensors.read()
+                        if not (bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed()):
+                            break
+
             # save a COPY of the line sensor data in a global variable
             # to allow the other thread to read it safely.
             # line = line_sensors.read_calibrated()[:]
@@ -96,7 +110,8 @@ def follow_line2():
 
             L2, L1, C, R1, R2 = line
 
-            if not follow_black and C < 70:
+            obstacle_in_center = C < 70
+            if not follow_black and obstacle_in_center:
                 display.fill(0)
                 display.text("red!", 0, 0)
                 display.show()
