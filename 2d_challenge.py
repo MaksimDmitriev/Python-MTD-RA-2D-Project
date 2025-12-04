@@ -5,7 +5,7 @@ from pololu_3pi_2040_robot import robot
 
 calibration_speed = 1000
 calibration_count = 100
-max_speed = 4000
+max_speed_2d_challenge = 4000
 follow_black = True
 
 bump_sensors = robot.BumpSensors()
@@ -72,7 +72,7 @@ run_motors = True
 def follow_line2():
     try:
         last_p = 0
-        global p, ir, t1, t2, line, max_speed, run_motors
+        global p, ir, t1, t2, line, max_speed_2d_challenge, run_motors
         global follow_black
         while True:
             # auto switch to following a lane after a bump
@@ -137,8 +137,8 @@ def follow_line2():
             pid = p * 90 + d * 2000
 
             min_speed = 0
-            left = max(min_speed, min(max_speed, max_speed + pid))
-            right = max(min_speed, min(max_speed, max_speed - pid))
+            left = max(min_speed, min(max_speed_2d_challenge, max_speed_2d_challenge + pid))
+            right = max(min_speed, min(max_speed_2d_challenge, max_speed_2d_challenge - pid))
 
             if run_motors:
                 motors.set_speeds(left, right)
