@@ -97,12 +97,8 @@ def update_display():
     scale = 24 / 1000
 
     print(line)
-    display.fill_rect(36, 64 - int(line[0] * scale), 8, int(line[0] * scale), 1)
-    display.fill_rect(48, 64 - int(line[1] * scale), 8, int(line[1] * scale), 1)
-    display.fill_rect(60, 64 - int(line[2] * scale), 8, int(line[2] * scale), 1)
-    display.fill_rect(72, 64 - int(line[3] * scale), 8, int(line[3] * scale), 1)
-    display.fill_rect(84, 64 - int(line[4] * scale), 8, int(line[4] * scale), 1)
-
+    display.text(str(line[0:3]), 0, 40)
+    display.text(str(line[3:]), 0, 50)
     display.show()
 
 
