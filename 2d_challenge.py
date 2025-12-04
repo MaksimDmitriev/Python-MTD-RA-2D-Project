@@ -7,6 +7,8 @@ calibration_speed = 1000
 calibration_count = 100
 max_speed_2d_challenge = 4000
 follow_black = True
+follow_black_end_time = 0
+red_turn_handled = False
 
 bump_sensors = robot.BumpSensors()
 display = robot.Display()
@@ -72,8 +74,9 @@ run_motors = True
 def follow_line2():
     try:
         last_p = 0
-        global p, ir, t1, t2, line, max_speed_2d_challenge, run_motors
+        global p, ir, t1, t2, line, max_speed_2d_challenge, run_motors, red_turn_handled
         global follow_black
+        global follow_black_end_time
         while True:
             # auto switch to following a lane after a bump
             bump_sensors.read()
@@ -85,6 +88,7 @@ def follow_line2():
                     motors.set_speeds(1000, -1000)
                     time.sleep_ms(150)
                     follow_black = False
+                    follow_black_end_time = time.ticks_ms()
                     while True:
                         bump_sensors.read()
                         if not (bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed()):
@@ -109,12 +113,19 @@ def follow_line2():
 
 
             L2, L1, C, R1, R2 = line
+            if not red_turn_handled and follow_black_end_time > 0 and time.ticks_diff(time.ticks_ms(),
+                                                                                      follow_black_end_time) > 2700:
+                motors.set_speeds(-1000, 1000)
+                red_turn_handled = True
+                # display.fill(0)
+                # display.text("Time!", 0, 0)
+                # display.show()
 
-            obstacle_in_center = C < 70
-            if not follow_black and obstacle_in_center:
-                display.fill(0)
-                display.text("red!", 0, 0)
-                display.show()
+            # obstacle_in_center = C < 70
+            # if not follow_black and obstacle_in_center:
+            #     display.fill(0)
+            #     display.text("red!", 0, 0)
+            #     display.show()
 
             line_sensors.start_read()
             t1 = t2
