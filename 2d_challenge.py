@@ -8,9 +8,24 @@ calibration_count = 100
 max_speed_2d_challenge = 4000
 follow_black = True
 
+song = (
+    "t120 l8 o5 ms "
+    # Phrase 1
+    "e d c d e e e2 "
+    # Phrase 2
+    "d d d2 "
+    # Phrase 3
+    "e g g2 "
+    # Repeat Phrase 1
+    "e d c d e e e2 "
+    # Phrase 4 (variation)
+    "d d e d c2 "
+)
+
 bump_sensors = robot.BumpSensors()
 display = robot.Display()
 motors = robot.Motors()
+buzzer = robot.Buzzer()
 
 bump_sensors.calibrate()
 line_sensors = robot.LineSensors()
@@ -73,8 +88,10 @@ def follow_line2():
     try:
         last_p = 0
         global p, ir, t1, t2, line, max_speed_2d_challenge, run_motors
-        global follow_black
+        global follow_black, song
         while True:
+            if not buzzer.is_playing():
+                buzzer.play_in_background(song)
             # auto switch to following a lane after a bump
             bump_sensors.read()
             if bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed():
