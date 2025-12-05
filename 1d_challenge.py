@@ -101,6 +101,17 @@ def update_display():
     display.text(str(line[3:]), 0, 50)
     display.show()
 
+    L2, L1, C, R1, R2 = line
+    if True:
+        L2_cond = L2 <= 1000 and L2 >= 760
+        L1_cond = L1 <= 300 and L1 >= 0
+        C_cond = C <= 850 and C >= 600
+        R1_cond = R1 <= 1000 and R1 >= 750
+        R2_cond = R2 <= 1000 and R2 >= 700
+        if L2_cond and L1_cond and C_cond and R1_cond and R2_cond:
+            display.text("red!", 0, 60)
+            display.show()
+
 
 def follow_line(follow_black: bool = True):
     last_p = 0

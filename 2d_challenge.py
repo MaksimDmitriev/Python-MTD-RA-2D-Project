@@ -127,7 +127,7 @@ def follow_line2():
                 L1_cond = L1 <= 300 and L1 >= 0
                 C_cond = C <= 850 and C >= 600
                 R1_cond = R1 <= 1000 and R1 >= 750
-                R2_cond = R2 <= 850 and R2 >= 700
+                R2_cond = R2 <= 1000 and R2 >= 700
                 if L2_cond and L1_cond and C_cond and R1_cond and R2_cond:
                     display.fill(0)
                     display.text("red!", 0, 0)
