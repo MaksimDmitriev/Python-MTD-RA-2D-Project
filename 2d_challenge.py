@@ -3,10 +3,13 @@ import time
 
 from pololu_3pi_2040_robot import robot
 
+red_pattern_seen = False
 calibration_speed = 1000
 calibration_count = 100
 max_speed_2d_challenge = 4000
 follow_black = True
+slow_speed = 1500                  # <- whatever “slow” you found
+current_max_speed = max_speed_2d_challenge
 
 song = (
     "t120 l8 o5 ms "
@@ -84,7 +87,7 @@ def follow_line2():
     try:
         last_p = 0
         global p, ir, t1, t2, line, max_speed_2d_challenge, run_motors
-        global follow_black, song
+        global follow_black, song, current_max_speed, red_pattern_seen
         while True:
             if not buzzer.is_playing():
                 buzzer.play_in_background(song)
@@ -97,6 +100,7 @@ def follow_line2():
                     display.show()
                     motors.set_speeds(1000, -1000)
                     time.sleep_ms(150)
+                    current_max_speed = slow_speed
                     follow_black = False
                     while True:
                         bump_sensors.read()
@@ -128,10 +132,27 @@ def follow_line2():
                 C_cond = C <= 850 and C >= 600
                 R1_cond = R1 <= 1000 and R1 >= 750
                 R2_cond = R2 <= 1000 and R2 >= 700
-                if L2_cond and L1_cond and C_cond and R1_cond and R2_cond:
+                red_now = L2_cond and L1_cond and C_cond and R1_cond and R2_cond
+                if red_now and not red_pattern_seen:
+                    red_pattern_seen = True
                     display.fill(0)
                     display.text("red!", 0, 0)
                     display.show()
+                    # --- turn left 90° ---
+                    turn_speed = 2000  # adjust as needed
+                    turn_time_ms = 350  # adjust until it's ~90°
+                    motors.set_speeds(-turn_speed, turn_speed)  # left turn
+                    time.sleep_ms(turn_time_ms)
+
+                    motors.off()
+                    time.sleep_ms(100)
+
+                    # back to normal line-following + normal speed
+                    current_max_speed = max_speed_2d_challenge
+
+                elif not red_now:
+                    # left the red area, allow future red detections again
+                    red_pattern_seen = False
 
             line_sensors.start_read()
             t1 = t2
@@ -154,8 +175,8 @@ def follow_line2():
             pid = p * 90 + d * 2000
 
             min_speed = 0
-            left = max(min_speed, min(max_speed_2d_challenge, max_speed_2d_challenge + pid))
-            right = max(min_speed, min(max_speed_2d_challenge, max_speed_2d_challenge - pid))
+            left = max(min_speed, min(current_max_speed, current_max_speed + pid))
+            right = max(min_speed, min(current_max_speed, current_max_speed - pid))
 
             if run_motors:
                 motors.set_speeds(left, right)
