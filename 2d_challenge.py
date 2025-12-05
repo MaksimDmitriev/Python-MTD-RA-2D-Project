@@ -8,7 +8,7 @@ calibration_speed = 1000
 calibration_count = 100
 max_speed_2d_challenge = 4000
 follow_black = True
-slow_speed = 1500                  # <- whatever “slow” you found
+slow_speed = 2500                  # <- whatever “slow” you found
 current_max_speed = max_speed_2d_challenge
 mode = "normal"
 
@@ -93,6 +93,11 @@ def follow_line2():
             if not buzzer.is_playing():
                 buzzer.play_in_background(song)
             # auto switch to following a lane after a bump
+
+            if mode == "normal":
+                current_max_speed = max_speed_2d_challenge
+            else:  # "slow"
+                current_max_speed = slow_speed
             bump_sensors.read()
             if bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed():
                 if follow_black:
@@ -177,16 +182,13 @@ def follow_line2():
 
             min_speed = 0
 
-            display.text(str(current_max_speed), 0, 10)
-            display.show()
-
-            if mode == "normal":
-                current_max_speed = max_speed_2d_challenge
-            else:  # "slow"
-                current_max_speed = slow_speed
-
             left = max(min_speed, min(current_max_speed, current_max_speed + pid))
             right = max(min_speed, min(current_max_speed, current_max_speed - pid))
+
+            display.fill(0)
+            display.text("M:" + mode, 0, 0)
+            display.text("V:" + str(current_max_speed), 0, 10)
+            display.show()
 
             if run_motors:
                 motors.set_speeds(left, right)
