@@ -10,6 +10,7 @@ max_speed_2d_challenge = 4000
 follow_black = True
 slow_speed = 1500                  # <- whatever “slow” you found
 current_max_speed = max_speed_2d_challenge
+mode = "normal"
 
 song = (
     "t120 l8 o5 ms "
@@ -87,7 +88,7 @@ def follow_line2():
     try:
         last_p = 0
         global p, ir, t1, t2, line, max_speed_2d_challenge, run_motors
-        global follow_black, song, current_max_speed, red_pattern_seen
+        global follow_black, song, current_max_speed, red_pattern_seen, mode
         while True:
             if not buzzer.is_playing():
                 buzzer.play_in_background(song)
@@ -100,7 +101,7 @@ def follow_line2():
                     display.show()
                     motors.set_speeds(1000, -1000)
                     time.sleep_ms(150)
-                    current_max_speed = slow_speed
+                    mode = "slow"
                     follow_black = False
                     while True:
                         bump_sensors.read()
@@ -148,7 +149,7 @@ def follow_line2():
                     time.sleep_ms(100)
 
                     # back to normal line-following + normal speed
-                    current_max_speed = max_speed_2d_challenge
+                    mode = "normal"
 
                 elif not red_now:
                     # left the red area, allow future red detections again
@@ -175,6 +176,15 @@ def follow_line2():
             pid = p * 90 + d * 2000
 
             min_speed = 0
+
+            display.text(str(current_max_speed), 0, 10)
+            display.show()
+
+            if mode == "normal":
+                current_max_speed = max_speed_2d_challenge
+            else:  # "slow"
+                current_max_speed = slow_speed
+
             left = max(min_speed, min(current_max_speed, current_max_speed + pid))
             right = max(min_speed, min(current_max_speed, current_max_speed - pid))
 
