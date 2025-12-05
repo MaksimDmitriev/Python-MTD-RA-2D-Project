@@ -30,10 +30,6 @@ buzzer = robot.Buzzer()
 bump_sensors.calibrate()
 line_sensors = robot.LineSensors()
 
-BLACK_T = 700  # above this = black
-RED_MIN = 250  # tune!
-RED_MAX = 700  # between RED_MIN and BLACK_T
-
 while True:
     bump_sensors.read()
     if bump_sensors.left_is_pressed() or bump_sensors.right_is_pressed():
@@ -126,12 +122,16 @@ def follow_line2():
 
 
             L2, L1, C, R1, R2 = line
-
-            obstacle_in_center = C < 70
-            if not follow_black and obstacle_in_center:
-                display.fill(0)
-                display.text("red!", 0, 0)
-                display.show()
+            if not follow_black:
+                L2_cond = L2 <= 1000 and L2 >= 760
+                L1_cond = L1 <= 300 and L1 >= 0
+                C_cond = C <= 850 and C >= 600
+                R1_cond = R1 <= 1000 and R1 >= 750
+                R2_cond = R2 <= 850 and R2 >= 700
+                if L2_cond and L1_cond and C_cond and R1_cond and R2_cond:
+                    display.fill(0)
+                    display.text("red!", 0, 0)
+                    display.show()
 
             line_sensors.start_read()
             t1 = t2
