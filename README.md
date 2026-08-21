@@ -2,6 +2,12 @@
 
 MicroPython software for a **Pololu 3pi+ 2040 Robot** developed for the SUTD Term 1 2D robotics challenge. The project builds on Pololu's MicroPython robot library and combines line following, obstacle detection, lane switching, course-marker detection, display feedback, and sound.
 
+## Demo video
+
+[![Watch the Python MTD/RA 2D Challenge demo](https://img.youtube.com/vi/0oXMEmO5KOc/maxresdefault.jpg)](https://www.youtube.com/watch?v=0oXMEmO5KOc)
+
+[Watch the robot complete the challenge on YouTube](https://www.youtube.com/watch?v=0oXMEmO5KOc).
+
 ## Challenge behaviour
 
 The main challenge program is [`2d_challenge.py`](2d_challenge.py). It is designed to:
